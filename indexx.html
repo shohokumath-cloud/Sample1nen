@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数Ⅰ 反復演習ポータル【完全版】</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #f5f7fa;
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col justify-between">
+
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50 px-4 py-3 shadow-xs">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <h1 id="app-title" class="text-lg font-bold tracking-tight text-gray-900">数学Ⅰ 反復トレーニング</h1>
+            <button id="back-btn" class="hidden text-sm font-medium text-blue-600 bg-blue-50 px-3 py-1.5 rounded-full hover:bg-blue-100 transition-colors">
+                ← ポータルに戻る
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto w-full p-4 flex-grow">
+        
+        <div id="portal-screen" class="space-y-6">
+            <div class="bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-2xl p-6 text-white shadow-sm">
+                <h2 class="text-xl font-bold mb-1">継続は力なり！</h2>
+                <p class="text-xs text-blue-100">各テーマ5問ずつ挑戦し、4問以上正解でクリア。全テーマクリアで単元突破！</p>
+            </div>
+
+            <div id="unit-container" class="space-y-4">
+                </div>
+        </div>
+
+        <div id="question-screen" class="hidden max-w-xl mx-auto space-y-4">
+            
+            <div class="flex justify-between items-center bg-white px-4 py-3 rounded-xl shadow-xs border border-gray-100">
+                <div>
+                    <span id="current-theme-title" class="text-xs font-bold text-gray-400 block">単元 > テーマ</span>
+                    <span id="progress-text" class="text-sm font-semibold text-gray-700">第 1 問 / 全 5 問</span>
+                </div>
+                <div class="flex space-x-1" id="dots-container">
+                    </div>
+            </div>
+
+            <div class="bg-gray-100 p-2 rounded-xl border border-gray-200">
+                <div class="flex justify-between px-1 mb-1 items-center">
+                    <span class="text-[10px] uppercase font-bold text-gray-400 block">入力補助</span>
+                    <span id="input-hint" class="text-[9px] text-gray-400 font-medium">多項式・分数有理化の入力例: (√5-√2)/3</span>
+                </div>
+                <div class="grid grid-cols-7 gap-1">
+                    <button type="button" onclick="insertText('+')" class="bg-white py-2 text-sm font-semibold rounded shadow-xs active:bg-gray-200">+</button>
+                    <button type="button" onclick="insertText('-')" class="bg-white py-2 text-sm font-semibold rounded shadow-xs active:bg-gray-200">−</button>
+                    <button type="button" onclick="insertText('±')" class="bg-white py-2 text-sm font-semibold rounded shadow-xs active:bg-gray-200">±</button>
+                    <button type="button" onclick="insertText('√')" class="bg-white py-2 text-sm font-semibold rounded shadow-xs active:bg-gray-200">√</button>
+                    <button type="button" onclick="insertText('x²')" class="bg-white py-2 text-sm font-semibold rounded shadow-xs active:bg-gray-200">x²</button>
+                    <button type="button" onclick="insertText('x')" class="bg-white py-2 text-sm font-semibold italic rounded shadow-xs active:bg-gray-200">x</button>
+                    <button type="button" onclick="insertText('/')" class="bg-white py-2 text-sm font-semibold rounded shadow-xs active:bg-gray-200">/</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-6 text-center">
+                <div id="question-instruction" class="text-base font-bold text-gray-800 bg-blue-50/50 py-2 px-3 rounded-lg inline-block">
+                    </div>
+                
+                <div id="math-question" class="text-3xl py-2 text-gray-900 my-2 min-h-[3rem] flex items-center justify-center">
+                    </div>
+
+                <div class="max-w-xs mx-auto space-y-2">
+                    <input type="text" id="answer-input" autocomplete="off" class="w-full text-center text-xl font-mono border-2 border-gray-300 rounded-xl p-3 focus:outline-none focus:border-blue-500 transition-colors" placeholder="答えを入力">
+                </div>
+
+                <div id="feedback-message" class="hidden text-lg font-bold py-2 rounded-xl">
+                    </div>
+
+                <div>
+                    <button id="action-btn" onclick="checkAnswer()" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold p-3 rounded-xl shadow-sm transition-all">
+                        判定する
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="result-screen" class="hidden max-w-sm mx-auto text-center bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-6">
+            <h2 class="text-xl font-bold text-gray-800">トレーニング終了</h2>
+            
+            <div class="py-4">
+                <span id="result-score" class="text-5xl font-extrabold text-gray-900">0 / 5</span>
+                <p class="text-xs text-gray-400 mt-2">正解数</p>
+            </div>
+
+            <div id="result-status-box" class="p-4 rounded-xl text-sm font-bold">
+                </div>
+
+            <button onclick="showPortal()" class="w-full bg-gray-900 hover:bg-black text-white font-semibold p-3 rounded-xl shadow-sm transition-colors">
+                ポータルへ戻る
+            </button>
+        </div>
+
+    </main>
+
+    <footer class="text-center py-4 text-xs text-gray-400 border-t border-gray-100 bg-white">
+        &copy; 2026 数学Ⅰ 反復演習ポータル
+    </footer>
+
+    <script>
+        // --- 確定した全単元・全テーマ完全データ群 ---
+        const units = [
+            { 
+                id: 1, 
+                name: "① 次数、係数", 
+                themes: [
+                    {
+                        title: "テーマ1: 単項式の次数",
+                        questions: [
+                            { instruction: "次の単項式の【次数】を答えなさい。", latex: "4x^2", answer: "2" },
+                            { instruction: "次の単項式の【次数】を答えなさい。", latex: "-6x", answer: "1" },
+                            { instruction: "次の単項式の【次数】を答えなさい。", latex: "x^5", answer: "5" },
+                            { instruction: "次の単項式の【次数】を答えなさい。", latex: "-3x^3", answer: "3" },
+                            { instruction: "次の単項式の【次数】を答えなさい。", latex: "12x^4", answer: "4" }
+                        ]
+                    },
+                    {
+                        title: "テーマ2: 単項式の係数",
+                        questions: [
+                            { instruction: "次の単項式の【係数】を答えなさい。", latex: "4x^2", answer: "4" },
+                            { instruction: "次の単項式の【係数】を答えなさい。", latex: "-6x", answer: "-6" },
+                            { instruction: "次の単項式の【係数】を答えなさい。", latex: "x^5", answer: "1" },
+                            { instruction: "次の単項式の【係数】を答えなさい。", latex: "-x^3", answer: "-1" },
+                            { instruction: "次の単項式の【係数】を答えなさい。", latex: "8x^6", answer: "8" }
+                        ]
+                    },
+                    {
+                        title: "テーマ3: 多項式の定数項",
+                        questions: [
+                            { instruction: "次の多項式の【定数項】を答えなさい。", latex: "x^2 - 5x + 6", answer: "6" },
+                            { instruction: "次の多項式の【定数項】を答えなさい。", latex: "3x^2 + 2x - 1", answer: "-1" },
+                            { instruction: "次の多項式の【定数項】を答えなさい。", latex: "x^3 - 4x^2 + x", answer: "0" },
+                            { instruction: "次の多項式の【定数項】を答えなさい。", latex: "-2x^2 + 7x - 8", answer: "-8" },
+                            { instruction: "次の多項式の【定数項】を答えなさい。", latex: "5x + 3", answer: "3" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 2,
+                name: "② 同類項の整理",
+                themes: [
+                    {
+                        title: "テーマ1: 同類項のまとめ(基本)",
+                        questions: [
+                            { instruction: "次の多項式の同類項をまとめ、次数が大きい項から順に並べなさい。", latex: "4x + 2x", answer: "6x" },
+                            { instruction: "次の多項式の同類項をまとめ、次数が大きい項から順に並べなさい。", latex: "8x - 5x", answer: "3x" },
+                            { instruction: "次の多項式の同類項をまとめ、次数が大きい項から順に並べなさい。", latex: "3a + 7a", answer: "10a" },
+                            { instruction: "次の多項式の同類項をまとめ、次数が大きい項から順に並べなさい。", latex: "-5y - 2y", answer: "-7y" },
+                            { instruction: "次の多項式の同類項をまとめ、次数が大きい項から順に並べなさい。", latex: "-x + 9x", answer: "8x" }
+                        ]
+                    },
+                    {
+                        title: "テーマ2: 同類項のまとめ(発展)",
+                        questions: [
+                            { instruction: "次の多項式の同類項をまとめ、降べきの順に整理しなさい。", latex: "-2x^2 + 1 + x^2", answer: "-x²+1" },
+                            { instruction: "次の多項式の同類項をまとめ、降べきの順に整理しなさい。", latex: "5x - 3 + 2x + 2", answer: "7x-1" },
+                            { instruction: "次の多項式の同類項をまとめ、降べきの順に整理しなさい。", latex: "4x + 3x^2 - x - 2x^2", answer: "x²+3x" },
+                            { instruction: "次の多項式の同類項をまとめ、降べきの順に整理しなさい。", latex: "x + 4 + 3x^2 + 12 - 2x - 4x^2", answer: "-x²-x+16" },
+                            { instruction: "次の多項式の同類項をまとめ、降べきの順に整理しなさい。", latex: "2x^2 - 5x + 3 - x^2 + 5x", answer: "x²+3" }
+                        ]
+                    },
+                    {
+                        title: "テーマ3: かっこをはずす式",
+                        questions: [
+                            { instruction: "次の式のかっこをはずし、整理しなさい。", latex: "5(x+2)", answer: "5x+10" },
+                            { instruction: "次の式のかっこをはずし、整理しなさい。", latex: "4(2x^2+x-4)", answer: "8x²+4x-16" },
+                            { instruction: "次の式のかっこをはずし、整理しなさい。", latex: "-2(-2x+3)", answer: "4x-6" },
+                            { instruction: "次の式のかっこをはずし、整理しなさい。", latex: "-3(x^2+2x-1)", answer: "-3x²-6x+3" },
+                            { instruction: "次の式のかっこをはずし、整理しなさい。", latex: "-1(x^2-5)", answer: "-x²+5" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 3,
+                name: "③ 指数法則",
+                themes: [
+                    {
+                        title: "テーマ1: 指数の計算(基本)",
+                        questions: [
+                            { instruction: "指数法則を使って、次の計算をしなさい。", latex: "a^4 \\times a^3", answer: "a^7" },
+                            { instruction: "指数法則を使って、次の計算をしなさい。", latex: "x \\times x^8", answer: "x^9" },
+                            { instruction: "指数法則を使って、次の計算をしなさい。", latex: "(a^3)^2", answer: "a^6" },
+                            { instruction: "指数法則を使って、次の計算をしなさい。", latex: "(x^4)^4", answer: "x^{16}" },
+                            { instruction: "指数法則を使って、次の計算をしなさい。", latex: "y^5 \\times y^2", answer: "y^7" }
+                        ]
+                    },
+                    {
+                        title: "テーマ2: 積の累乗と応用計算",
+                        questions: [
+                            { instruction: "指数法則を使って、次の計算をしなさい。", latex: "(ax)^2", answer: "a^2x^2" },
+                            { instruction: "指数法則を使って、次の計算をしなさい。", latex: "(a^2b)^3", answer: "a^6b^3" },
+                            { instruction: "次の計算をしなさい。", latex: "x \\times 5x^3", answer: "5x^4" },
+                            { instruction: "次の計算をしなさい。", latex: "4x^2 \\times (-3x^4)", answer: "-12x^6" },
+                            { instruction: "次の計算をしなさい。", latex: "(2x^3)^2", answer: "4x^6" }
+                        ]
+                    },
+                    {
+                        title: "テーマ3: 負の数を含む累乗計算",
+                        questions: [
+                            { instruction: "次の計算をしなさい。", latex: "(-3x)^3", answer: "-27x^3" },
+                            { instruction: "次の計算をしなさい。", latex: "(2x)^3 \\times x^2", answer: "8x^5" },
+                            { instruction: "次の計算をしなさい。", latex: "(-5x^4)^2 \\times x", answer: "25x^9" },
+                            { instruction: "次の計算をしなさい。", latex: "(-2a^2)^3", answer: "-8a^6" },
+                            { instruction: "次の計算をしなさい。", latex: "3x^2 \\times (-2x)^2", answer: "12x^4" }
+                        ]
+                    }
+                ]
+            },
+            { 
+                id: 4, 
+                name: "④ 展開", 
+                themes: [
+                    {
+                        title: "テーマ1: 基本的な展開",
+                        questions: [
+                            { instruction: "次の式を展開しなさい。", latex: "(x+2)(x+4)", answer: "x²+6x+8" },
+                            { instruction: "次の式を展開しなさい。", latex: "(x-3)(x+5)", answer: "x²+2x-15" },
+                            { instruction: "次の式を展開しなさい。", latex: "(x-2)(x-4)", answer: "x²-6x+8" },
+                            { instruction: "次の式を展開しなさい。", latex: "(x+1)(x+7)", answer: "x²+8x+7" },
+                            { instruction: "次の式を展開しなさい。", latex: "(x-6)(x+2)", answer: "x²-4x-12" }
+                        ]
+                    },
+                    {
+                        title: "テーマ2: 平方の公式",
+                        questions: [
+                            { instruction: "次の式を展開しなさい。", latex: "(a+1)^2", answer: "a²+2a+1" },
+                            { instruction: "次の式を展開しなさい。", latex: "(x-6)^2", answer: "x²-12x+36" },
+                            { instruction: "次の式を展開しなさい。", latex: "(x+3)^2", answer: "x²+6x+9" },
+                            { instruction: "次の式を展開しなさい。", latex: "(a-4)^2", answer: "a²-8a+16" },
+                            { instruction: "次の式を展開しなさい。", latex: "(x+5)^2", answer: "x²+10x+25" }
+                        ]
+                    },
+                    {
+                        title: "テーマ3: 和と差の積の公式",
+                        questions: [
+                            { instruction: "次の式を展開しなさい。", latex: "(x+3)(x-3)", answer: "x²-9" },
+                            { instruction: "次の式を展開しなさい。", latex: "(x+4)(x-4)", answer: "x²-16" },
+                            { instruction: "次の式を展開しなさい。", latex: "(a-5)(a+5)", answer: "a²-25" },
+                            { instruction: "次の式を展開しなさい。", latex: "(x+7)(x-7)", answer: "x²-49" },
+                            { instruction: "次の式を展開しなさい。", latex: "(x-1)(x+1)", answer: "x²-1" }
+                        ]
+                    }
+                ]
+            },
+            { 
+                id: 5, 
+                name: "⑤ 因数分解", 
+                themes: [
+                    {
+                        title: "テーマ1: 平方の公式の逆",
+                        questions: [
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 + 8x + 16", answer: "(x+4)^2" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 + 12x + 36", answer: "(x+6)^2" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 - 2x + 1", answer: "(x-1)^2" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 - 16x + 64", answer: "(x-8)^2" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 + 4x + 4", answer: "(x+2)^2" }
+                        ]
+                    },
+                    {
+                        title: "テーマ2: 和と差の積の逆",
+                        questions: [
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 - 25", answer: "(x+5)(x-5)" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 - 49", answer: "(x+7)(x-7)" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 - 9", answer: "(x+3)(x-3)" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 - 1", answer: "(x+1)(x-1)" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "a^2 - 64", answer: "(a+8)(a-8)" }
+                        ]
+                    },
+                    {
+                        title: "テーマ3: 積・和の因数分解(正)",
+                        questions: [
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 + 7x + 6", answer: "(x+1)(x+6)" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 + 5x + 6", answer: "(x+2)(x+3)" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 + 3x + 2", answer: "(x+1)(x+2)" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 + 8x + 12", answer: "(x+2)(x+6)" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 + 6x + 8", answer: "(x+2)(x+4)" }
+                        ]
+                    },
+                    {
+                        title: "テーマ4: 積・和の因数分解(負)",
+                        questions: [
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 - 7x + 6", answer: "(x-1)(x-6)" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 - 5x + 6", answer: "(x-2)(x-3)" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 - 6x + 5", answer: "(x-1)(x-5)" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 - 10x + 21", answer: "(x-3)(x-7)" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 + 6x - 7", answer: "(x-1)(x+7)" }
+                        ]
+                    },
+                    {
+                        title: "テーマ5: 積・和の因数分解(応用)",
+                        questions: [
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 - 2x - 15", answer: "(x+3)(x-5)" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 + 5x - 14", answer: "(x-2)(x+7)" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 - 3x - 10", answer: "(x+2)(x-5)" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 - x - 6", answer: "(x+2)(x-3)" },
+                            { instruction: "次の式を因数分解しなさい。", latex: "x^2 + 2x - 24", answer: "(x-4)(x+6)" }
+                        ]
+                    }
+                ]
+            },
+            { 
+                id: 6, 
+                name: "⑥ 平方根", 
+                themes: [
+                    {
+                        title: "テーマ1: 平方根を求める",
+                        questions: [
+                            { instruction: "次の数の【平方根】を求めなさい。", latex: "3", answer: "±√3" },
+                            { instruction: "次の数の【平方根】を求めなさい。", latex: "36", answer: "±6" },
+                            { instruction: "次の数の【平方根】を求めなさい。", latex: "5", answer: "±√5" },
+                            { instruction: "次の数の【平方根】を求めなさい。", latex: "49", answer: "±7" },
+                            { instruction: "次の数の【平方根】を求めなさい。", latex: "11", answer: "±√11" }
+                        ]
+                    },
+                    {
+                        title: "テーマ2: ルートの値の簡素化",
+                        questions: [
+                            { instruction: "次の値を求めなさい（ルートを使わずに表しなさい）。", latex: "\\sqrt{25}", answer: "5" },
+                            { instruction: "次の値を求めなさい。", latex: "-\\sqrt{9}", answer: "-3" },
+                            { instruction: "次の値を求めなさい。", latex: "\\sqrt{100}", answer: "10" },
+                            { instruction: "次の式を \\sqrt{a} の形に表しなさい。", latex: "\\sqrt{2} \\times \\sqrt{7}", answer: "√14" },
+                            { instruction: "次の式を \\sqrt{a} の形に表しなさい。", latex: "\\sqrt{6} \\times \\sqrt{5}", answer: "√30" }
+                        ]
+                    },
+                    {
+                        title: "テーマ3: 平方根の加減（足し引き）",
+                        questions: [
+                            { instruction: "次の計算をしなさい。", latex: "3\\sqrt{2} + 6\\sqrt{2}", answer: "9√2" },
+                            { instruction: "次の計算をしなさい。", latex: "2\\sqrt{7} - 8\\sqrt{7}", answer: "-6√7" },
+                            { instruction: "次の計算をしなさい。", latex: "4\\sqrt{3} + \\sqrt{27}", answer: "7√3" }, 
+                            { instruction: "次の計算をしなさい。", latex: "\\sqrt{45} - \\sqrt{20}", answer: "√5" },  
+                            { instruction: "次の計算をしなさい。", latex: "7\\sqrt{3} - 5\\sqrt{3} + \\sqrt{3}", answer: "3√3" }
+                        ]
+                    }
+                ]
+            },
+            { 
+                id: 7, 
+                name: "⑦ 有理化", 
+                themes: [
+                    {
+                        title: "テーマ1: 分母の有理化(単項式)",
+                        questions: [
+                            { instruction: "次の数の分母を有理化しなさい。", latex: "\\frac{1}{\\sqrt{5}}", answer: "√5/5" },
+                            { instruction: "次の数の分母を有理化しなさい。", latex: "\\frac{\\sqrt{7}}{3\\sqrt{2}}", answer: "√14/6" },
+                            { instruction: "次の数の分母を有理化しなさい。", latex: "\\frac{9}{2\\sqrt{3}}", answer: "3√3/2" },
+                            { instruction: "次の数の分母を有理化しなさい。", latex: "\\frac{1}{\\sqrt{3}}", answer: "√3/3" },
+                            { instruction: "次の数の分母を有理化しなさい。", latex: "\\frac{\\sqrt{2}}{\\sqrt{5}}", answer: "√10/5" }
+                        ]
+                    },
+                    {
+                        title: "テーマ2: 分母の有理化(多項式)",
+                        questions: [
+                            { instruction: "次の数の分母を有理化しなさい。", latex: "\\frac{1}{\\sqrt{5}+\\sqrt{2}}", answer: "(√5-√2)/3" },
+                            { instruction: "次の数の分母を有理化しなさい。", latex: "\\frac{1}{\\sqrt{10}-\\sqrt{3}}", answer: "(√10+√3)/7" },
+                            { instruction: "次の数の分母を有理化しなさい。", latex: "\\frac{1}{\\sqrt{3}+\\sqrt{2}}", answer: "√3-√2" },
+                            { instruction: "次の数の分母を有理化しなさい。", latex: "\\frac{1}{\\sqrt{7}+\\sqrt{5}}", answer: "(√7-√5)/2" },
+                            { instruction: "次の数の分母を有理化しなさい。", latex: "\\frac{2}{\\sqrt{6}+2}", answer: "√6-2" }
+                        ]
+                    }
+                ]
+            },
+            { 
+                id: 8, 
+                name: "⑧ 絶対値", 
+                themes: [
+                    {
+                        title: "テーマ1: 絶対値の基本",
+                        questions: [
+                            { instruction: "次の値を求めなさい。", latex: "|5|", answer: "5" },
+                            { instruction: "次の値を求めなさい。", latex: "|-3|", answer: "3" },
+                            { instruction: "次の値を求めなさい。", latex: "|0|", answer: "0" },
+                            { instruction: "次の値を求めなさい。", latex: "|-12|", answer: "12" },
+                            { instruction: "次の値を求めなさい。", latex: "|2.5|", answer: "2.5" }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        let progressData = {};
+        let currentUnit = null;
+        let currentThemeData = null;
+        let currentThemeIdx = null;
+        let currentQuestionIdx = 0; 
+        let correctCount = 0;
+        let isChecked = false; 
+
+        window.onload = () => {
+            renderPortal();
+        };
+
+        // 生徒の様々な入力形式の揺れを賢く吸収するノーマライズ処理
+        function normalizeString(str) {
+            let s = str
+                .replace(/[！-～]/g, token => String.fromCharCode(token.charCodeAt(0) - 0xFEE0)) // 全角を半角へ
+                .replace(/\s+/g, "") // すべての空白を除去
+                .replace(/プラマイ|±/g, "±")
+                .replace(/√|ルート/g, "√")
+                .replace(/²/g, "²")
+                .replace(/\*/g, "") // 掛け算記号の無視
+                .toLowerCase();
+            
+            // 因数分解の答えの表記揺れ対応: (x+a)(x+b) と (x+b)(x+a) の順不同を許容
+            const matchBlocks = s.match(/\([^)]+\)/g);
+            if (matchBlocks && matchBlocks.length === 2) {
+                matchBlocks.sort(); // アルファベット・文字順にソートして固定化
+                s = matchBlocks.join("");
+            }
+            return s;
+        }
+
+        function renderPortal() {
+            const container = document.getElementById("unit-container");
+            container.innerHTML = "";
+
+            units.forEach(unit => {
+                const unitDiv = document.createElement("div");
+                unitDiv.className = "bg-white rounded-xl p-4 shadow-xs border border-gray-200/80";
+                
+                const title = document.createElement("h3");
+                title.className = "font-bold text-sm text-gray-500 mb-3 tracking-wide";
+                title.innerText = unit.name;
+                unitDiv.appendChild(title);
+
+                const grid = document.createElement("div");
+                grid.className = "grid grid-cols-3 gap-2";
+
+                const themeList = unit.themes || [];
+                themeList.forEach((theme, idx) => {
+                    const btnKey = `${unit.id}-${idx}`;
+                    const record = progressData[btnKey];
+                    
+                    const btn = document.createElement("button");
+                    const hasQuestions = theme.questions && theme.questions.length > 0;
+                    
+                    if (!hasQuestions) {
+                        btn.className = "flex flex-col items-center justify-center p-3 rounded-xl border text-center bg-gray-100/50 border-gray-100 opacity-50 cursor-not-allowed";
+                    } else {
+                        btn.className = "flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all bg-gray-50 border-gray-200 hover:bg-gray-100 active:scale-[0.98]";
+                    }
+
+                    const themeName = document.createElement("span");
+                    themeName.className = "text-xs font-semibold text-gray-700 block mb-1 text-ellipsis overflow-hidden w-full whitespace-nowrap px-1";
+                    themeName.innerText = theme.title || `テーマ ${idx + 1}`;
+                    btn.appendChild(themeName);
+
+                    const statusText = document.createElement("span");
+                    statusText.className = "text-[10px] font-bold tracking-wider uppercase";
+                    
+                    if (record) {
+                        if (record.cleared) {
+                            statusText.innerText = "クリア";
+                            statusText.className += " text-red-500"; 
+                            btn.className += " bg-red-50/30 border-red-200";
+                        } else {
+                            statusText.innerText = `正解率 ${record.rate}`; 
+                            statusText.className += " text-gray-500";
+                        }
+                    } else {
+                        statusText.innerText = hasQuestions ? "未挑戦" : "準備中";
+                        statusText.className += " text-gray-300";
+                    }
+                    btn.appendChild(statusText);
+
+                    if (hasQuestions) {
+                        btn.onclick = () => startTheme(unit, idx);
+                    }
+                    grid.appendChild(btn);
+                });
+
+                unitDiv.appendChild(grid);
+                container.appendChild(unitDiv);
+            });
+        }
+
+        function startTheme(unit, themeIdx) {
+            currentUnit = unit;
+            currentThemeIdx = themeIdx;
+            currentThemeData = unit.themes[themeIdx];
+            currentQuestionIdx = 0;
+            correctCount = 0;
+            isChecked = false;
+
+            document.getElementById("portal-screen").classList.add("hidden");
+            document.getElementById("result-screen").classList.add("hidden");
+            document.getElementById("question-screen").classList.remove("hidden");
+            document.getElementById("back-btn").classList.remove("hidden");
+            
+            document.getElementById("current-theme-title").innerText = `${unit.name} > ${currentThemeData.title}`;
+            
+            setupQuestion();
+        }
+
+        function showPortal() {
+            document.getElementById("portal-screen").classList.remove("hidden");
+            document.getElementById("question-screen").classList.add("hidden");
+            document.getElementById("result-screen").classList.add("hidden");
+            document.getElementById("back-btn").classList.add("hidden");
+            renderPortal();
+        }
+
+        document.getElementById("back-btn").onclick = showPortal;
+
+        function setupQuestion() {
+            isChecked = false;
+            
+            const inputField = document.getElementById("answer-input");
+            inputField.value = "";
+            inputField.disabled = false;
+            inputField.className = "w-full text-center text-xl font-mono border-2 border-gray-300 rounded-xl p-3 focus:outline-none focus:border-blue-500 transition-colors";
+            
+            document.getElementById("feedback-message").className = "hidden text-lg font-bold py-2 rounded-xl";
+            document.getElementById("progress-text").innerText = `第 ${currentQuestionIdx + 1} 問 / 全 5 問`;
+            
+            const qData = currentThemeData.questions[currentQuestionIdx];
+            document.getElementById("question-instruction").innerText = qData.instruction;
+            
+            const dotsContainer = document.getElementById("dots-container");
+            dotsContainer.innerHTML = "";
+            for (let i = 0; i < 5; i++) {
+                const dot = document.createElement("div");
+                dot.className = `w-2 h-2 rounded-full ${i === currentQuestionIdx ? 'bg-blue-600 ring-4 ring-blue-100' : 'bg-gray-200'}`;
+                dotsContainer.appendChild(dot);
+            }
+
+            const mathContainer = document.getElementById("math-question");
+            try {
+                katex.render(qData.latex, mathContainer, {
+                    throwOnError: false,
+                    displayMode: true
+                });
+            } catch (err) {
+                mathContainer.innerText = qData.latex;
+            }
+
+            const actionBtn = document.getElementById("action-btn");
+            actionBtn.innerText = "判定する";
+            actionBtn.className = "w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold p-3 rounded-xl shadow-sm transition-all";
+        }
+
+        function checkAnswer() {
+            const inputField = document.getElementById("answer-input");
+            const feedback = document.getElementById("feedback-message");
+            const actionBtn = document.getElementById("action-btn");
+            const qData = currentThemeData.questions[currentQuestionIdx];
+
+            if (!isChecked) {
+                const userAns = inputField.value.trim();
+                if (!userAns) return alert("答えを入力してください！");
+
+                isChecked = true;
+                inputField.disabled = true;
+
+                const normUser = normalizeString(userAns);
+                const normTarget = normalizeString(qData.answer);
+                const isCorrect = (normUser === normTarget);
+
+                feedback.classList.remove("hidden");
+                if (isCorrect) {
+                    correctCount++;
+                    feedback.innerText = "〇 正解！";
+                    feedback.className = "text-center text-lg font-bold py-2 rounded-xl bg-green-50 text-green-600";
+                    inputField.className = "w-full text-center text-xl font-mono border-2 border-green-500 bg-green-50/30 rounded-xl p-3 focus:outline-none";
+                } else {
+                    feedback.innerText = `× 不正解 (正解: ${qData.answer})`;
+                    feedback.className = "text-center text-lg font-bold py-2 rounded-xl bg-red-50 text-red-600";
+                    inputField.className = "w-full text-center text-xl font-mono border-2 border-red-500 bg-red-50/30 rounded-xl p-3 focus:outline-none";
+                }
+
+                if (currentQuestionIdx < 4) {
+                    actionBtn.innerText = "次の問題へ";
+                    actionBtn.className = "w-full bg-gray-800 hover:bg-gray-900 text-white font-semibold p-3 rounded-xl shadow-sm transition-all";
+                } else {
+                    actionBtn.innerText = "結果を見る";
+                    actionBtn.className = "w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold p-3 rounded-xl shadow-sm transition-all";
+                }
+            } else {
+                if (currentQuestionIdx < 4) {
+                    currentQuestionIdx++;
+                    setupQuestion();
+                } else {
+                    showResult();
+                }
+            }
+        }
+
+        function showResult() {
+            document.getElementById("question-screen").classList.add("hidden");
+            document.getElementById("result-screen").classList.remove("hidden");
+
+            const rateNum = (correctCount / 5) * 100;
+            const isCleared = correctCount >= 4; 
+
+            document.getElementById("result-score").innerText = `${correctCount} / 5`;
+
+            const statusBox = document.getElementById("result-status-box");
+            if (isCleared) {
+                statusBox.innerText = "クリア達成！ 合格です。";
+                statusBox.className = "p-4 rounded-xl text-sm font-bold bg-red-50 text-red-600 border border-red-200";
+            } else {
+                statusBox.innerText = `不合格 (正解率 ${rateNum}%) - もう一度挑戦しよう`;
+                statusBox.className = "p-4 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 border border-gray-200";
+            }
+
+            const btnKey = `${currentUnit.id}-${currentThemeIdx}`;
+            progressData[btnKey] = {
+                cleared: isCleared || (progressData[btnKey] ? progressData[btnKey].cleared : false), 
+                rate: `${rateNum}%`
+            };
+        }
+
+        function insertText(char) {
+            const input = document.getElementById("answer-input");
+            if (input.disabled) return;
+            
+            const start = input.selectionStart;
+            const end = input.selectionEnd;
+            const text = input.value;
+            
+            input.value = text.substring(0, start) + char + text.substring(end);
+            input.focus();
+            
+            const newPos = start + char.length;
+            input.setSelectionRange(newPos, newPos);
+        }
+    </script>
+</body>
+</html>
